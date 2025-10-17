@@ -3,7 +3,7 @@
 namespace Voxsar\WhatsAppNotification\Channels;
 
 use Exception;
-use App\Jobs\SendWaapiHttpRequest;
+use  Voxsar\WhatsAppNotification\Jobs\SendWaapiHttpRequest;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 
