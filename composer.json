@@ -5,7 +5,7 @@
 	"license": "MIT",
 	"autoload": {
 		"psr-4": {
-			"Voxsar\\\\WhatsAppNotification\\\\": "src/"
+			"Voxsar\\WhatsAppNotification\\": "src/"
 		}
 	},
 	"extra": {
