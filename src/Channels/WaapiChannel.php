@@ -3,7 +3,7 @@
 namespace Voxsar\WhatsAppNotification\Channels;
 
 use Exception;
-use GuzzleHttp\Client;
+use App\Jobs\SendWaapiHttpRequest;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 
@@ -31,43 +31,24 @@ class WaapiChannel
             return;
         }
 
-        $this->sendMessage($message);
+    $this->sendMessage($message);
     }
 
     /**
      * Send WhatsApp message via WAAPI
      */
-    protected function sendMessage(array $message): string
+    protected function sendMessage(array $message): void
     {
         $base = rtrim($this->baseUrl, '/').'/'.trim((string) config('whatsapp-notification.instance_id'));
-        $client = new Client;
+        $url = rtrim($base, '/').'/client/action/send-message';
+        $headers = [
+            'Authorization' => 'Bearer '.config('whatsapp-notification.token'),
+            'Content-Type' => 'application/json',
+        ];
+        $payload = $message;
 
-        Log::info('Sending WAAPI message', $message);
-        sleep(1);
-
-        try {
-            $response = $client->request('POST', rtrim($base, '/').'/client/action/send-message', [
-                'timeout' => config('whatsapp-notification.timeout', 180),
-                'connect_timeout' => config('whatsapp-notification.connect_timeout', 180),
-                'read_timeout' => config('whatsapp-notification.read_timeout', 180),
-                'headers' => [
-                    'Authorization' => 'Bearer '.config('whatsapp-notification.token'),
-                    'Content-Type' => 'application/json',
-                ],
-                'json' => $message,
-            ]);
-
-            $result = $response->getBody()->getContents();
-            Log::info('WAAPI response', ['response' => $result]);
-
-            return $result;
-        } catch (Exception $e) {
-            Log::error('WAAPI send failed', [
-                'error' => $e->getMessage(),
-                'message' => $message,
-            ]);
-
-            throw $e;
-        }
+        Log::info('Queueing WAAPI message', $message);
+        // Dispatch the job to queue
+        SendWaapiHttpRequest::dispatch($url, $payload, $headers);
     }
 }
