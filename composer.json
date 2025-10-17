@@ -11,7 +11,7 @@
 	"extra": {
 		"laravel": {
 			"providers": [
-				"Voxsar\\\\WhatsAppNotification\\WhatsAppNotificationServiceProvider"
+				"Voxsar\\WhatsAppNotification\\WhatsAppNotificationServiceProvider"
 			]
 		}
 	}
